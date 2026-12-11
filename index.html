@@ -549,6 +549,8 @@
   const IMG = "https://norts.jp/";
   // newest first; date is "YYYY-MM-DD", "YYYY-MM" when only the month is known, or "" when unknown
   const works = [
+    { date: "2026-12-11", tag: "DIRECTION", title: "MIXI『モンスターストライク』カナン 一コママンガ制作ディレクション",
+      desc: "FEAT制作部として、MIXI『モンスターストライク』のキャラクター「カナン」の一コママンガ制作を担当し、制作ディレクションを務めました。\n\n漫画：ロッカク\nDirector：Numao Yuto（FEAT制作部）" },
     { date: "2026-10-26", tag: "DJ", title: "FAKESEOUL + Bakehour, NECTA @ Room 303 Tokyo", yt: "H-LeOYyLMRU",
       desc: "Room 303 TokyoのFAKESEOUL+Bakehour, NECTAによる特別セットにDJとして出演しました。\n\n📅 2026.10.26 (Mon) 19:00〜\n📍 Room 303 Tokyo（ストリーミング配信）\n\nハイライト映像をYouTubeで公開中です。" },
     { date: "2026-10-25", tag: "RELEASE", title: "2026秋M3 — FEAT FRIENDS / Oshiribeat 新譜頒布",
@@ -652,7 +654,7 @@
     { date: "2024-02-22", tag: "DJ", title: "#ナードオフ", img: "assets/NEWS/GFffNYfb0AAFNH-.jpeg",
       desc: "#ナードオフ 出演しました。\n\n2024/02/22(木) 19:00-23:30\n高円寺 yakusyu\nDoor ¥1000 + 1drink" },
   ];
-  const TAG_ORDER = ["DJ", "HOST", "MUSIC", "PRODUCE", "RELEASE", "DESIGN", "LOCALIZE", "ARCHIVE", "TALK", "INFO"];
+  const TAG_ORDER = ["DJ", "HOST", "MUSIC", "PRODUCE", "DIRECTION", "RELEASE", "DESIGN", "LOCALIZE", "ARCHIVE", "TALK", "INFO"];
 
   const pad = n => String(n).padStart(2, "0");
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
