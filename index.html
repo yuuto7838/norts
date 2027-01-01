@@ -67,7 +67,9 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Roboto+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<!-- loaded without blocking the first paint -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;700&display=swap"></noscript>
 <style>
   /* only the Bold cut ships, so it covers every heavy weight used below */
   @font-face {
@@ -97,9 +99,6 @@
     --header-h: 64px;
   }
 
-  /* maps the logo's blue (#2979ff) to the accent orange (#ff3b00), keeping black and white */
-  .logo-orange { filter: url(#toOrange); }
-
   /* the hero stays dark over the video */
   .hero {
     --bg: #0a0a0a; --fg: #f2f2ee; --mute: #8a8a85; --line: rgba(242,242,238,.14);
@@ -117,22 +116,18 @@
   a { color: inherit; text-decoration: none; }
   img { display: block; max-width: 100%; }
 
-  /* film grain */
+  /* film grain (static: animating a full-screen layer costs a repaint every frame) */
   body::after {
-    content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 100;
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.5'/></svg>");
-    opacity: .09; animation: grain 1s steps(6) infinite;
-  }
-  @keyframes grain {
-    0%{transform:translate(0,0)} 20%{transform:translate(-3%,2%)} 40%{transform:translate(2%,-4%)}
-    60%{transform:translate(-4%,-1%)} 80%{transform:translate(3%,3%)} 100%{transform:translate(0,0)}
+    opacity: .09;
   }
 
   /* ---------- loader ---------- */
   .loader {
     position: fixed; inset: 0; z-index: 200; background: var(--bg);
     display: grid; place-items: center;
-    transition: clip-path 1s cubic-bezier(.77,0,.18,1);
+    transition: clip-path .6s cubic-bezier(.77,0,.18,1);
     clip-path: inset(0 0 0 0);
   }
   .loader.done { clip-path: inset(0 0 100% 0); }
@@ -145,7 +140,7 @@
     position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--header-h);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 var(--gutter);
-    background: rgba(236,235,230,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    background: rgba(236,235,230,.97);
     border-bottom: 1px solid var(--line);
   }
   header .logo img { height: 36px; width: auto; }
@@ -163,7 +158,6 @@
   .hero { position: relative; height: 100svh; min-height: 600px; overflow: hidden; }
   .hero video {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    filter: grayscale(1) contrast(1.15) brightness(.55);
     transform: scale(1.08);
   }
   .hero::before {
@@ -225,7 +219,7 @@
   }
   .sec-head .cnt { font-size: 12px; color: var(--mute); }
 
-  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s, transform 1s cubic-bezier(.2,.9,.1,1); }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .6s cubic-bezier(.2,.9,.1,1); }
   .reveal.in { opacity: 1; transform: none; }
 
   /* about */
@@ -384,8 +378,8 @@
   .motion-toggle:hover { border-color: var(--fg); }
   .hero-meta .motion-toggle { margin-left: auto; }
   /* user-paused: freeze every looping animation (video is paused from JS) */
+  .offscreen .marquee-track, .hero.offscreen .scroll-cue i::after,
   .motion-off .marquee-track, .motion-off .scroll-cue i::after, .motion-off .loader img { animation-play-state: paused; }
-  .motion-off body::after { animation: none; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -396,18 +390,13 @@
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="toOrange" color-interpolation-filters="sRGB">
-    <feColorMatrix type="matrix" values="0 0 1 0 0  .9159 0 .0841 0 0  1.1916 0 -.1916 0 0  0 0 0 1 0"/>
-  </filter>
-</svg>
 
 <a class="skip-link" href="#about">本文へスキップ</a>
 
-<div class="loader" id="loader" aria-hidden="true"><img class="logo-orange" src="assets/logo-blue.png" alt=""><div class="loader-bar" id="bar"></div></div>
+<div class="loader" id="loader" aria-hidden="true"><img src="assets/logo-orange.png" alt=""><div class="loader-bar" id="bar"></div></div>
 
 <header>
-  <a class="logo" href="#top"><img class="logo-orange" src="assets/logo-blue.png" alt="Norts トップへ" width="765" height="321"></a>
+  <a class="logo" href="#top"><img src="assets/logo-orange.png" alt="Norts トップへ" width="480" height="201"></a>
   <nav aria-label="メインメニュー">
     <a href="#about" aria-label="About"><span data-t="ABOUT">ABOUT</span></a>
     <a href="#works" aria-label="Works"><span data-t="WORKS">WORKS</span></a>
@@ -418,9 +407,7 @@
 
 <main id="top">
   <section class="hero" aria-labelledby="heroTitle">
-    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1">
-      <source src="https://norts.jp/assets/site.mp4" type="video/mp4">
-    </video>
+    <video id="heroVideo" muted loop playsinline preload="none" poster="assets/hero.jpg" data-src="assets/hero.mp4" aria-hidden="true" tabindex="-1"></video>
     <div class="hero-inner">
       <h1 id="heroTitle" aria-label="No more, more better. Norts">
         <span class="row" aria-hidden="true"><span>No more,</span></span>
@@ -749,11 +736,27 @@
 
   // pause control for the looping video and marquee (WCAG 2.2.2)
   const motionBtn = $("motionToggle"), heroVideo = $("heroVideo");
+  // the video starts after the page has loaded and only runs while the hero is on screen
+  let heroOn = true, pageLoaded = false;
+  const syncVideo = () => {
+    if (!pageLoaded) return;
+    if (!heroOn || document.documentElement.classList.contains("motion-off")) return heroVideo.pause();
+    if (!heroVideo.src) heroVideo.src = heroVideo.dataset.src;
+    heroVideo.play().catch(() => {});
+  };
+  const start = () => { pageLoaded = true; syncVideo(); };
+  if (document.readyState === "complete") start(); else addEventListener("load", start);
+  // pause looping animations that are off screen
+  const loops = new IntersectionObserver(es => es.forEach(e => {
+    e.target.classList.toggle("offscreen", !e.isIntersecting);
+    if (e.target.matches(".hero")) { heroOn = e.isIntersecting; syncVideo(); }
+  }));
+  document.querySelectorAll(".hero, .marquee").forEach(el => loops.observe(el));
   const setMotion = off => {
     document.documentElement.classList.toggle("motion-off", off);
     motionBtn.setAttribute("aria-pressed", off);
     motionBtn.textContent = off ? "▶ 動きを再開" : "❚❚ 動きを止める";
-    if (off) heroVideo.pause(); else heroVideo.play().catch(() => {});
+    syncVideo();
   };
   motionBtn.onclick = () => setMotion(motionBtn.getAttribute("aria-pressed") !== "true");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) setMotion(true);
@@ -762,21 +765,25 @@
   const bar = $("bar");
   let p = 0;
   const tick = setInterval(() => {
-    p = Math.min(100, p + Math.ceil(Math.random() * 9));
+    p = Math.min(100, p + 8 + Math.ceil(Math.random() * 12));
     bar.style.width = p + "%";
     if (p >= 100) {
       clearInterval(tick);
-      setTimeout(() => { $("loader").classList.add("done"); document.body.classList.add("ready"); }, 200);
+      setTimeout(() => { $("loader").classList.add("done"); document.body.classList.add("ready"); }, 60);
     }
-  }, 40);
+  }, 25);
 
   // reveal
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
   // hero parallax
-  const vid = document.querySelector(".hero video");
-  addEventListener("scroll", () => { const s = scrollY; if (s < innerHeight) vid.style.transform = `scale(1.08) translateY(${s * .25}px)`; }, { passive: true });
+  let ticking = false;
+  addEventListener("scroll", () => {
+    if (ticking || !heroOn) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; heroVideo.style.transform = `scale(1.08) translateY(${scrollY * .25}px)`; });
+  }, { passive: true });
 </script>
 </body>
 </html>
